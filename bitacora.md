@@ -41,6 +41,7 @@ graph LR
         ca3["cabeza"] --> x2["X"]
         ck3["cola"] --> x2
     end
+    ANTES ~~~ DF ~~~ DI
 ```
 
 #### Una lista de 1 nodo
@@ -70,6 +71,7 @@ graph LR
         y2 -->|"cambia: nuevo.siguiente"| a3["A"]
         ck3["cola"] --> a3
     end
+    ANTES ~~~ DF ~~~ DI
 ```
 
 #### Un lista con varios nodos
@@ -105,6 +107,7 @@ graph LR
         b3 --> c3["C"]
         ck3["cola"] --> c3
     end
+    ANTES ~~~ DF ~~~ DI
 ```
 ### Complejidad de cada método
 |Operación|Complejidad|¿Por qué?|
@@ -115,3 +118,77 @@ graph LR
 |aArreglo|O(n)|Recorre toda la lista copiando cada dato|
 |estaVacia|O(1)|Comparación directa de `cabeza` con `null`|
 |obtenerTamanio|O(1)|Devuelve el contador `tamanio`, que se mantiene al día en cada inserción|
+
+
+## Minireto 3 - Corregir el historial sin romper la cadena
+### Dibujos previos: los tres casos de eliminar(condicion)
+
+**Caso A — Eliminar la cabeza.** El `anterior` es null, así que solo se mueve `cabeza` al siguiente nodo. Nunca se toca `cola` (salvo que fuera el único nodo).
+
+```mermaid
+flowchart LR
+    subgraph ANTES["Antes"]
+        ca["cabeza"] --> a1["A"]
+        a1 --> b1["B"]
+        b1 --> c1["C"]
+        ck["cola"] --> c1
+    end
+    subgraph DESPUES["Después · eliminar(A)"]
+        ca2["cabeza"] --> b2["B"]
+        b2 --> c2["C"]
+        ck2["cola"] --> c2
+        a2["A eliminada"]:::eliminado
+    end
+    classDef eliminado fill:#dd1000,stroke-dasharray: 5 5,opacity:0.5
+
+    ANTES ~~~ DESPUES
+```
+
+**Caso B — Eliminar un nodo intermedio.** El nodo anterior "salta" al siguiente del eliminado: anterior.siguiente = actual.siguiente. Ni cabeza ni cola se mueven.
+
+``` mermaid
+graph LR
+    subgraph ANTES["Antes"]
+        ca["cabeza"] --> a1["A"]
+        a1 --> b1["B"]
+        b1 --> c1["C"]
+        ck["cola"] --> c1
+    end
+    subgraph DESPUES["Después · eliminar(B)"]
+        ca2["cabeza"] --> a2["A"]
+        a2 -->|"salta sobre B<br> (A.siguiente = C)"| c2["C"]
+        ck2["cola"] --> c2
+        b2["B eliminada"]:::eliminado
+    end
+    classDef eliminado fill:#dd1000,stroke-dasharray: 5 5,opacity:0.5
+
+    ANTES ~~~ DESPUES
+```
+
+**Caso C — Eliminar la cola.** `cola` se mueve al nodo anterior (anterior). El nuevo `cola.siguiente` debe quedar exactamente null, porque apunta al nodo que se va.
+
+```mermaid
+graph LR
+    subgraph ANTES["Antes"]
+        ca["cabeza"] --> a1["A"]
+        a1 --> b1["B"]
+        b1 --> c1["C"]
+        ck["cola"] --> c1
+    end
+    subgraph DESPUES["Después · eliminar(C)"]
+        ca2["cabeza"] --> a2["A"]
+        a2 --> b2["B"]
+        ck2["cola"] --> b2
+        b2 -.->|"siguiente: null ✓ <br> (cola = B)"| n2["∅"]
+        c2["C eliminada"]:::eliminado
+    end
+    classDef eliminado fill:#dd1000,stroke-dasharray: 5 5,opacity:0.5
+    ANTES ~~~ DESPUES
+```
+### Complejidades de las funciones
+
+| Operación         | Complejidad | ¿Por qué?                                                                                                              |
+| ----------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| buscar            | O(n)        | Recorre desde la cabeza hasta hallar el primer nodo que cumpla la condición; en el peor caso (existe o no existe) recorre toda la lista.                                                                                  |
+| insertarDespuesDe | O(n)        | Igual que `buscar`, hay que recorrer desde la cabeza hasta hallar el nodo que cumpla la condición; en el peor caso (insertar después de la cola o condición nunca cumplida) se recorre toda la lista. El re-enlace en sí es O(1)                                                                              |
+| eliminar          | O(n)        | Hay que hallar el nodo y a su predecesor (la lista solo avanza hacia adelante); eliminar la cola exige llegar hasta el final, recorriendo toda la lista. |
