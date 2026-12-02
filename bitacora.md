@@ -192,3 +192,22 @@ graph LR
 | buscar            | O(n)        | Recorre desde la cabeza hasta hallar el primer nodo que cumpla la condición; en el peor caso (existe o no existe) recorre toda la lista.                                                                                  |
 | insertarDespuesDe | O(n)        | Igual que `buscar`, hay que recorrer desde la cabeza hasta hallar el nodo que cumpla la condición; en el peor caso (insertar después de la cola o condición nunca cumplida) se recorre toda la lista. El re-enlace en sí es O(1)                                                                              |
 | eliminar          | O(n)        | Hay que hallar el nodo y a su predecesor (la lista solo avanza hacia adelante); eliminar la cola exige llegar hasta el final, recorriendo toda la lista. |
+
+
+## Minireto 4 - Patitas v0.1: historiales completos
+### Tabla comparativa: ListaEnlazada vs. Arreglo
+
+| Operación               | Lista enlazada | Arreglo | Comentario                                                  |
+|-------------------------|----------------|---------|-------------------------------------------------------------|
+| Agregar al final        | O(1)           | O(1)*   | En la lista, gracias a la referencia `cola`; sin ella sería O(n). En el arreglo, `push` es O(1) amortizado (crece por bloques) |
+| Agregar al inicio       | O(1)           | O(n)    | `unshift` desplaza todos los elementos; la lista solo reasigna 2 punteros |
+| Acceder a la atención k | O(n)           | O(1)    | El arreglo indexa directo por posición; la lista exige recorrer nodo a nodo |
+| Buscar                  | O(n)           | O(n)    | Ambas requieren recorrido lineal (en arreglo no ordenado)   |
+| Eliminar la primera     | O(1)           | O(n)    | Quitar la cabeza solo toca `cabeza`; `shift` en arreglo desplaza todo |
+
+**Conclusión**: La lista enlazada es más óptima donde hay inserciones y eliminaciones en los
+extremos (históricos que solo crecen al final, colas de espera), y el arreglo
+se destaca en acceso aleatorio por posición. Para el historial clínico de Patitas,
+donde las atenciones se agregan al final y se recorren en orden, la lista
+enlazada encaja bien; para operaciones como "dame la atención número 500",
+el arreglo sería superior.
