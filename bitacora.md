@@ -262,3 +262,49 @@ con turnos completos rinde igual), sino de la mecánica de la estructura.
 
 >La asimetría más resaltante está en desencolar: es la única operación donde las
 >estructuras se separan, y es justo la que más se usa en una recepción.
+
+## Minireto 6 - Urgencias primero
+### Cálculo manual de la mañana del sábado
+| Hora (min)  | Evento                                                  | Colas al final del minuto              | Se atiende                                            |
+| ----------- | ------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| 480 (8:00)  | Llega Toby (Gen), consultorio libre                     | Gen: [Toby]                            | **Toby 480–500**                                      |
+| 485 (8:05)  | Llega Max (Gen), ocupado                                | Gen: [Max]                             | —                                                     |
+| 490 (8:10)  | Llega Luna (Urg), ocupado                               | Gen: [Max] · Urg: [Luna]               | —                                                     |
+| 500 (8:20)  | Libre. Llega Simón (Gen) mismo minuto                   | Gen: [Max, Simón] · Urg: [Luna]        | **Luna 500–520** (urgencia salta a Max)               |
+| 505 (8:25)  | Llega Kira (Urg), ocupado                               | Gen: [Max, Simón] · Urg: [Kira]        | —                                                     |
+| 520 (8:40)  | Libre. Llega Nala (Gen) mismo minuto                    | Gen: [Max, Simón, Nala] · Urg: [Kira]  | **Kira 520–540**                                      |
+| 540 (9:00)  | Libre. Llega Rocky (Urg) _exactamente_ cuando se libera | Gen: [Max, Simón, Nala] · Urg: [Rocky] | **Rocky 540–560** (¡empate que decide la convención!) |
+| 560 (9:20)  | Libre                                                   | Gen: [Simón, Nala]                     | **Max 560–580**                                       |
+| 580 (9:40)  | Libre                                                   | Gen: [Nala]                            | **Simón 580–600**                                     |
+| 600 (10:00) | Libre                                                   | —                                      | **Nala 600–620**                                      |
+
+### Orden de atención
+| Mascota | Llegada | Atención | Espera |
+| ------- | ------- | -------- | ------ |
+| Toby    | 8:00    | 8:00     | 0 min  |
+| Luna    | 8:10    | 8:20     | 10 min |
+| Kira    | 8:25    | 8:40     | 15 min |
+| Rocky   | 9:00    | 9:00     | 0 min  |
+| Max     | 8:05    | 9:20     | 75 min |
+| Simón   | 8:20    | 9:40     | 80 min |
+| Nala    | 8:40    | 10:00    | 80 min |
+
+### Nota de diseño: índice de llegadas
+
+Las llegadas se indexan en un Map (minuto → turnos) para que la consulta por
+minuto del reloj sea O(1) en vez de filtrar el arreglo en cada tick. Como
+varias mascotas podrían llegar en el mismo minuto, la clave guarda un arreglo
+de turnos, no un turno único: con clave simple, un segundo `set` sobre el mismo
+minuto sobrescribiría la primera llegada sin lanzar error.
+
+### Alcance de la simulación y rechazo de llegadas
+
+La simulación representa la mañana operativa de la clínica: desde la apertura
+hasta que el consultorio queda libre y las colas vacías. Una atención cuya
+finalización excede el cierre extiende el fin del reloj (deadline reactivo),
+así que la política es: la puerta cierra a las 12:00, la sala se drena completa.
+Las llegadas después del cierre que caen dentro del tiempo simulado se
+reportan como no admitidas; las que ocurren tras el drenaje están fuera del
+alcance de la simulación (no hay recepción activa que las observe). Caso
+borde verificado: una atención que termina exactamente a las 12:00 con
+pacientes esperando — el ciclo alcanza el minuto del cierre y los atiende.
