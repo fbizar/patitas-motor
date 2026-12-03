@@ -308,3 +308,23 @@ reportan como no admitidas; las que ocurren tras el drenaje están fuera del
 alcance de la simulación (no hay recepción activa que las observe). Caso
 borde verificado: una atención que termina exactamente a las 12:00 con
 pacientes esperando — el ciclo alcanza el minuto del cierre y los atiende.
+
+## Minireto 7 - Deshacer y rehacer: la pila
+### Pila con nodos o con arreglo.
+**Elección**: Nodos
+
+**Justificación:** Aunque ambos son bastante óptimos debido a que tienen la misma complejidad (O(1)), elegí la pila de nodos sobre el arreglo porque con este se aprovecha las estructuras a la medida que previamente se habían desarrollado para el proyecto, así como se hizo con la `Cola`.
+
+### Prueba de la secuencia
+Agregar A, agregar B, eliminar A, deshacer, deshacer, rehacer, agregar C, rehacer.
+
+| Paso | Operación                             | Pila deshacer | Pila rehacer      | Historial |
+| ---- | ------------------------------------- | ------------- | ----------------- | --------- |
+| 1    | agregar A                             | [+A]          | []                | [A]       |
+| 2    | agregar B                             | [+A, +B⟩      | []                | [A, B]    |
+| 3    | eliminar A                            | [+A, +B, −A⟩  | []                | [B]       |
+| 4    | deshacer (revierte −A: re-agrega A)   | [+A, +B⟩      | [−A⟩]             | [B, A]    |
+| 5    | deshacer (revierte +B: elimina B)     | [+A⟩]         | [−A, +B⟩]         | [A]       |
+| 6    | rehacer (re-aplica +B)                | [+A, +B⟩]     | [−A⟩]             | [A, B]    |
+| 7    | agregar C                             | [+A, +B, +C⟩  | **[] ← se vacía** | [A, B, C] |
+| 8    | rehacer (rehacer vacío: no hace nada) | [+A, +B, +C⟩] | []                | [A, B, C] |
