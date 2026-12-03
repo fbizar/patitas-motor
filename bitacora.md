@@ -211,3 +211,54 @@ se destaca en acceso aleatorio por posición. Para el historial clínico de Pati
 donde las atenciones se agregan al final y se recorren en orden, la lista
 enlazada encaja bien; para operaciones como "dame la atención número 500",
 el arreglo sería superior.
+
+## Minireto 5 - La sala de espera: una cola de turnos
+### Estado de una cola
+Estado después de encolar a Lola, Toby y Mía, y luego desencolar una vez:
+```mermaid
+graph LR
+    subgraph ENCOLAR["Encolar a Lola, Toby y Mía"]
+        fr["frente"] --> t2["Turno<br>Lola · 8:00"]
+        t2 --> t3["Turno<br/>Toby · 8:05"]
+        t3 --> t4["Turno<br/>Mía · 8:10"]
+        fi["final"] --> t4
+    end
+    subgraph DESENCOLAR["Después de desencolar una vez"]
+        fr1["frente"] --> t21["Turno<br/>Toby · 8:05"]
+        t21 --> t31["Turno<br/>Mía · 8:10"]
+        fi1["final"] --> t31
+        lx1["Lola (8:00)"]:::atendido
+        lx1 ~~~ fr1
+
+    end
+    classDef atendido fill:#dd1000,stroke-dasharray: 5 5,opacity:0.5
+    ENCOLAR ~~~ DESENCOLAR
+```
+> Desencolar saca por el frente (Lola), y si la cola quedara vacía, tanto frente como final deben volver a null — ese es el caso borde análogo al "lista con un solo nodo" del Microreto 2/3.
+
+### Medición: Cola enlazada vs. Array (100.000 turnos)
+
+| Implementación     | Tiempo (Enteros) | Tiempo (Turnos aleatorios) |
+| ------------------ | ---------------- | -------------------------- |
+| Cola enlazada      | 21.326 ms        | 21.368ms                   |
+| Array push + shift | 1.149s           | 1.128s                     |
+
+**Interpretación:** la diferencia confirma empíricamente la complejidad teórica.
+`shift()` es O(n): cada desencolado reindexa todos los elementos restantes
+(~5.000 millones de movimientos de referencias en total). `desencolar()` de la
+cola enlazada es O(1): dos reasignaciones de puntero por operación, sin importar
+el tamaño de la fila. El costo no depende del contenido del dato (la variante
+con turnos completos rinde igual), sino de la mecánica de la estructura.
+
+### Complejidad de la Cola
+
+| Operación   | Cola enlazada | Array push/shift | ¿Por qué?                                          |
+|-------------|---------------|------------------|-----------------------------------------------------|
+| encolar     | O(1)          | O(1) amortizado  | Referencia `final` / `push` al final del arreglo    |
+| desencolar  | O(1)          | O(n)             | Reasignar `frente` vs. reindexar todo el arreglo    |
+| verFrente   | O(1)          | O(1)             | Leer `frente` vs. leer `arreglo[0]`                 |
+| estaVacia   | O(1)          | O(1)             | Comparación directa                                 |
+| tamanio     | O(1)          | O(1)             | Contador / propiedad `length`                       |
+
+>La asimetría más resaltante está en desencolar: es la única operación donde las
+>estructuras se separan, y es justo la que más se usa en una recepción.
