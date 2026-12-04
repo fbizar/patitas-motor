@@ -328,3 +328,32 @@ Agregar A, agregar B, eliminar A, deshacer, deshacer, rehacer, agregar C, rehace
 | 6    | rehacer (re-aplica +B)                | [+A, +B⟩]     | [−A⟩]             | [A, B]    |
 | 7    | agregar C                             | [+A, +B, +C⟩  | **[] ← se vacía** | [A, B, C] |
 | 8    | rehacer (rehacer vacío: no hace nada) | [+A, +B, +C⟩] | []                | [A, B, C] |
+
+## Minireto 8 - Patitas v0.2: la recepción completa
+### Tabla de estructuras del motor Patitas (v0.2)
+
+| Estructura       | Principio              | Uso en Patitas                     | Operaciones principales                          |
+|------------------|------------------------|------------------------------------|--------------------------------------------------|
+| Nodo             | —                      | Pieza mínima de todas las cadenas  | Creación O(1)                                    |
+| ListaEnlazada    | Secuencial (enlaces)   | Historial clínico por mascota      | agregarAlFinal O(1) · buscar O(n) · eliminar O(n) |
+| RegistroClinico  | Índice (Map)           | Agrupa historiales por mascota     | registrarAtencion O(1) · obtenerHistorial O(1)   |
+| Cola             | FIFO                   | Turnos de la sala de espera        | encolar O(1) · desencolar O(1)                   |
+| Recepcion        | Prioridad (2 colas)    | Política urgencias-primero         | llamarSiguiente O(1)                             |
+| Pila             | LIFO                   | Botones deshacer/rehacer           | apilar O(1) · desapilar O(1)                     |
+| Editor           | Dos pilas de acciones  | Corrección de errores de registro  | agregar/eliminar O(1)+delegado · deshacer/rehacer O(1) |
+
+Cada estructura delega en la anterior: la Cola y la Pila reutilizan Nodo, la
+Recepcion reutiliza dos Colas, y el Editor reutiliza RegistroClinico y
+ListaEnlazada. Ninguna capa implementa mecánica que otra ya resuelve.
+
+### Error de la recepcionista: víctima aleatoria
+
+La mascota con la que se confunde a Rocky se elige al azar entre las demás
+mascotas de la mañana (una sola vez por corrida, fuera del reloj), por lo que
+cada ejecución cuenta una historia distinta; la salida registra la elección de
+esa corrida. El resultado final es determinista: pase lo que pase con el dado,
+la corrección con deshacer/registro deja los 7 historiales limpios. Nota: si
+la víctima aún no ha sido atendida, el historial erróneo se crea y se vacía
+con el deshacer, dejando una entrada de lista vacía en el Map hasta que la
+mascota sea atendida de verdad (inofensivo: su atención real se suma a esa
+misma lista).
