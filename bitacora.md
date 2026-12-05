@@ -424,3 +424,41 @@ Es por ello que los resultados variarían de esta manera con respecto a los de l
 | 2. Limpieza dental retorna | 150.000                     | 150.000 × 0,9 = **135.000** |
 | 1. Cirugías suma           | 780.000                     | 702.000                     |
 | Descuento final         | 780.000 × 0,9 = **702.000** | 702.000 × 0,9 = **631.800** |
+
+## Minireto 11 - El historial, de forma recursiva
+### Iterativo vs. recursivo en la ListaEnlazada
+
+| Operación            | Tiempo iter. | Tiempo rec. | Memoria iter. | Memoria rec. |
+|----------------------|--------------|-------------|---------------|--------------|
+| tamanio              | O(n)         | O(n)        | O(1)          | O(n) ⚠       |
+| costoTotal           | O(n)         | O(n)        | O(1)          | O(n) ⚠       |
+| buscar               | O(n)         | O(n)        | O(1)          | O(n) ⚠       |
+| imprimirAlReves      | O(n)*        | O(n)        | O(n)*         | O(n)         |
+
+
+> **⚠ Documentado:** Con 100.000 nodos, la recursión lanza
+> RangeError: Maximum call stack size exceeded; el iterativo corre sin problema.
+
+* Imprimir al revés iterativamente exige estructura auxiliar (apilar datos en
+un arreglo y recorrerlo invertido), así que su costo de memoria O(n) es
+elegible y explícito; la versión recursiva lo logra "gratis" con la pila de
+llamadas, pero con el mismo costo O(n) — solo que pagado en frames del
+runtime, con un techo que puede reventar.
+
+### Decisión: versiones oficiales del motor
+
+- **tamanio, costoTotal, buscar: iterativas.** Mismo tiempo O(n), memoria O(1)
+  vs O(n), y sin techo de pila. Un historial clínico crece indefinidamente
+  (una mascota con años de visitas), así que el motor no puede permitirse
+  que una operación de rutina muera por tamaño. 
+
+- **imprimirAlReves: recursiva.** Es el único caso donde la recursión gana
+  algo real: elegancia total (3 líneas) sin estructura auxiliar explícita.
+  El riesgo de pila existe igual, pero "ver el historial reciente al revés"
+  en la práctica se hace sobre las últimas atenciones, no sobre 100.000
+  registros. Si Patitas lo usara sobre historiales enormes, la versión
+  iterativa con pila explícita sería la alternativa segura.
+
+
+> **Conclusión general:** la recursión es la herramienta natural para **jerarquías
+  (catálogo)** y para **inversiones**, no para recorridos lineales largos.
