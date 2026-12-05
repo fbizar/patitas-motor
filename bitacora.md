@@ -357,3 +357,47 @@ la víctima aún no ha sido atendida, el historial erróneo se crea y se vacía
 con el deshacer, dejando una entrada de lista vacía en el Map hasta que la
 mascota sea atendida de verdad (inofensivo: su atención real se suma a esa
 misma lista).
+
+## Minireto 9 - El catálogo de servicios anidado
+
+Perspectiva recursiva: una categoría = sus servicios (locales) + la suma de
+sus subcategorías (subproblemas idénticos y más pequeños).
+
+### contarServicios(categoria)
+- **Caso base (implícito):** una categoría sin subcategorías no hace más llamadas recursivas desde el `for...of`, así que aporta solo `categoria.servicios.length`.
+- **Reducción:** cada subcategoría es un problema idéntico y más pequeño
+  (un subárbol del catálogo).
+- **Combinación:** `total local (inicial) + total de contarServicios(sub) + ...`.
+
+### listarCatalogo(categoria, nivel)
+- **Caso base (implícito):** hoja > imprime sus servicios con la sangría
+  de su nivel y no desciende.
+- **Reducción:** listar cada subcategoría con `nivel + 1`.
+- **Combinación:** la salida se "combina" por orden de impresión: primero
+  los servicios propios, luego cada subárbol completo en orden.
+
+### profundidad(categoria)
+- **Caso base (implícito):** sin subcategorías > profundidad 1 (solo este nivel).
+- **Reducción:** `profundidad(sub)` de cada subcategoría.
+- **Combinación:** `1 + max(profundidad de cada sub)` — el máximo sobre las
+  ramas, porque la profundidad global es la del camino más largo.
+
+### Traza de contarServicios(Cirugías)
+
+Cirugías tiene 0 servicios propios y 2 subcategorías.
+
+1. Push: contarServicios(Cirugías)        pila: [Cirugías]
+     total local = 0; entra al for...of
+2. Push: contarServicios(Esterilización)  pila: [Cirugías, Esterilización]
+     total local = 2 > sin subcategorías, no itera
+3. Pop:  retorna 2 > total = 0 + 2 = 2    pila: [Cirugías]
+4. Push: contarServicios(Limpieza dental) pila: [Cirugías, Limpieza dental]
+     total local = 1 > sin subcategorías
+5. Pop:  retorna 1 > total = 2 + 1 = 3    pila: [Cirugías]
+6. Pop:  retorna 3                         pila: []
+
+Profundidad máxima de la pila: 2 frames (Cirugías + una hoja).
+En el catálogo completo, la pila máxima es 4 (Patitas > Consultas >
+Especializada > [Oftalmología]): la altura de la pila es la profundidad
+del árbol, no el número de servicios; es por eso que la memoria de esta
+recursión es O(profundidad), aunque visite n servicios.
