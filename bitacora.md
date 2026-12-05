@@ -401,3 +401,26 @@ En el catálogo completo, la pila máxima es 4 (Patitas > Consultas >
 Especializada > [Oftalmología]): la altura de la pila es la profundidad
 del árbol, no el número de servicios; es por eso que la memoria de esta
 recursión es O(profundidad), aunque visite n servicios.
+
+## Minireto 10 - Buscar en profundidad: rutas y paquetes
+### Error del descuento repetido: ¿Por qué no aplicar el descuento en cada llamada recursiva?
+```javascript
+// Versión errónea
+function precioPaquete(categoria) {
+    let total = categoria.servicios.reduce((s, x) => s + x.precio, 0);
+    for (const sub of categoria.subcategorias) total += precioPaquete(sub);
+    return total * 0.9; // aplica el descuento en cada llamada
+}
+```
+Esta manera es incorrecta porque por cada total de los precios calculados en
+las diferentes subcategorías, se le está sacando el descuento del 10 % por nivel. A medida que el total va subiendo desde la hoja, cada categoría superior le aplica su propio descuento encima del que ya recibió: un subtotal a 3 niveles de la raíz termina multiplicado por 0,9 × 0,9 × 0,9,
+que equivale a un descuento de alrededor del 27 % (0,9³ ≈ 72,9 %), no al 10 %.
+
+Es por ello que los resultados variarían de esta manera con respecto a los de la función correctamente implementada:
+
+| Profundidad                    | Versión correcta            | Versión errónea             |
+| ----------------------- | --------------------------- | --------------------------- |
+| 3. Esterilización retorna  | 630.000 (suma cruda)        | 630.000 × 0,9 = **567.000** |
+| 2. Limpieza dental retorna | 150.000                     | 150.000 × 0,9 = **135.000** |
+| 1. Cirugías suma           | 780.000                     | 702.000                     |
+| Descuento final         | 780.000 × 0,9 = **702.000** | 702.000 × 0,9 = **631.800** |
